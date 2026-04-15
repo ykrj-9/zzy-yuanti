@@ -1,0 +1,567 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>源体 YUAN‧TI</title>
+<style>
+  /* 莫蘭迪色系變數設定 */
+  :root {
+    --morandi-green: #9fb3a8;      /* 主色：莫兰迪水玉青 */
+    --morandi-dark: #7b9084;       /* 深色：悬停与强调 */
+    --morandi-light: #e6ebe8;      /* 浅色：背景辅助 */
+    --morandi-pink: #d9c4c1;       /* 莫兰迪粉：梦女属性代表色 */
+    --bg-color: #f5f7f6;           /* 整体背景 */
+    --text-main: #5c6660;          /* 主要文字色 */
+    --text-light: #8b9991;         /* 次要文字色 */
+    --card-bg: #ffffff;
+    --transition-speed: 0.4s;
+  }
+
+  body {
+    font-family: -apple-system, BlinkMacSystemFont, "PingFang SC", "Helvetica Neue", STHeiti, "Microsoft Yahei", Tahoma, Simsun, sans-serif;
+    background-color: var(--bg-color);
+    color: var(--text-main);
+    margin: 0;
+    padding: 20px;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    min-height: 100vh;
+    font-size: 14px; /* 全局字体调小 */
+    letter-spacing: 0.5px;
+  }
+
+  .container {
+    background: var(--card-bg);
+    border-radius: 12px;
+    box-shadow: 0 10px 30px rgba(123, 144, 132, 0.08); /* 柔和的阴影 */
+    padding: 35px 30px;
+    max-width: 460px;
+    width: 100%;
+    text-align: center;
+    position: relative;
+    box-sizing: border-box;
+  }
+
+  /* 丝滑淡入淡出控制类 */
+  .screen {
+    transition: opacity var(--transition-speed) ease-in-out, transform var(--transition-speed) ease-in-out;
+    opacity: 1;
+    transform: translateY(0);
+  }
+  
+  .fade-out {
+    opacity: 0 !important;
+    transform: translateY(8px) !important;
+    pointer-events: none;
+  }
+
+  .hidden {
+    display: none !important;
+  }
+
+  h1 { 
+    color: var(--morandi-dark); 
+    font-size: 20px; 
+    font-weight: 600;
+    margin-bottom: 12px;
+  }
+  
+  h2 { 
+    font-size: 15px; 
+    font-weight: 500;
+    color: var(--text-main);
+    line-height: 1.6;
+    margin-bottom: 24px;
+  }
+
+  p {
+    font-size: 13px;
+    color: var(--text-light);
+    line-height: 1.8;
+  }
+
+  .btn {
+    background-color: var(--card-bg);
+    color: var(--text-main);
+    border: 1px solid var(--morandi-green);
+    padding: 12px 18px;
+    margin: 8px 0;
+    border-radius: 6px;
+    width: 100%;
+    font-size: 13px; /* 按钮字体调小 */
+    cursor: pointer;
+    transition: all 0.3s ease;
+    text-align: left;
+    line-height: 1.4;
+  }
+
+  .btn:hover { 
+    background-color: var(--morandi-green); 
+    color: #fff;
+    border-color: var(--morandi-green);
+    transform: translateY(-1px);
+    box-shadow: 0 4px 12px rgba(159, 179, 168, 0.2);
+  }
+
+  .btn-primary {
+    background-color: var(--morandi-green);
+    color: #fff;
+    text-align: center;
+    border: none;
+    font-weight: 500;
+    margin-top: 20px;
+    padding: 14px 20px;
+  }
+  
+  .btn-primary:hover {
+    background-color: var(--morandi-dark);
+  }
+
+  .progress { 
+    font-size: 12px; 
+    color: var(--morandi-green); 
+    margin-bottom: 15px; 
+    font-weight: 500;
+    letter-spacing: 1px;
+  }
+  
+  /* 滑动条与结果页样式 */
+  .result-desc {
+    text-align: left;
+    font-size: 13px;
+    line-height: 1.7;
+    margin-top: 0;
+    padding: 16px;
+    background: var(--morandi-light);
+    border-radius: 8px;
+    color: var(--morandi-dark);
+    margin-bottom: 20px;
+  }
+
+  .slider-container {
+    margin-top: 0;
+    margin-bottom: 25px;
+  }
+  
+  .slider-item {
+    margin-bottom: 18px;
+  }
+
+  .slider-labels {
+    display: flex;
+    justify-content: space-between;
+    font-size: 12px;
+    margin-bottom: 6px;
+  }
+
+  .slider-bar {
+    width: 100%;
+    height: 8px; /* 调细滑动条 */
+    border-radius: 4px;
+    overflow: hidden;
+    position: relative;
+  }
+
+  .slider-fill {
+    height: 100%;
+    background: var(--morandi-green); 
+    transition: width 1s cubic-bezier(0.4, 0, 0.2, 1); /* 丝滑进度动画 */
+    width: 0%; /* 初始為0，用JS觸發動畫 */
+  }
+
+  /* 题目容器（用于题目间的淡入淡出） */
+  #quiz-content-wrapper {
+    transition: opacity 0.3s ease, transform 0.3s ease;
+    opacity: 1;
+    transform: translateY(0);
+  }
+
+  /* 结果页标题独立框 */
+  .result-title-box {
+    background: rgba(159, 179, 168, 0.1); /* 极浅的绿底 */
+    border: 2px solid var(--morandi-green); /* 水玉青边框 */
+    padding: 25px 20px;
+    border-radius: 12px;
+    margin-bottom: 25px;
+  }
+  
+  .result-title-box p {
+    margin: 0 0 10px 0;
+    font-size: 14px;
+    color: var(--text-main);
+    font-weight: 500;
+  }
+  
+  .result-title-box h1 {
+    margin: 0;
+    font-size: 26px; /* 字体明显调大 */
+    color: var(--morandi-dark);
+    line-height: 1.4;
+    font-weight: bold;
+  }
+
+  /* 作者的话与ID专属样式 */
+  .author-footer {
+    margin-top: 30px;
+    padding-top: 15px;
+    border-top: 1px dashed var(--morandi-green); /* 虚线分隔 */
+  }
+
+  .author-note {
+    font-size: 12px;
+    color: var(--text-light);
+    font-style: italic; /* 斜体增加氛围感 */
+    margin-bottom: 5px;
+    line-height: 1.6;
+  }
+
+  .author-id {
+    font-size: 12px;
+    color: var(--morandi-dark);
+    font-weight: bold;
+  }
+</style>
+</head>
+<body>
+
+<!-- 开始界面 -->
+<div class="container screen" id="start-screen">
+  <h1>测试你的 YUAN‧TI</h1>
+  <p>16题测出你是哪种追星人格！<br>看看你符合张真源哪首歌的概念？</p>
+  <button class="btn btn-primary" onclick="startQuiz()">开始测试</button>
+</div>
+
+<!-- 问答界面 -->
+<div class="container screen hidden" id="quiz-screen">
+  <div id="quiz-content-wrapper">
+    <div class="progress" id="progress-text">1 / 16</div>
+    <h2 id="question-text"></h2>
+    <div id="options-container"></div>
+  </div>
+</div>
+
+<!-- 结果界面 -->
+<div class="container screen hidden" id="result-screen">
+  
+  <div class="result-title-box">
+    <p>你的专属追星人格是：</p>
+    <h1 id="result-title"></h1>
+  </div>
+
+  <div class="slider-container">
+    <p style="margin-bottom: 20px; color: var(--text-main); font-weight: 500;">四大维度属性占比</p>
+    
+    <!-- A 维度 -->
+    <div class="slider-item">
+      <div class="slider-labels">
+        <span style="color: var(--morandi-dark);">线下er <span id="a-left-pct"></span></span>
+        <span style="color: var(--text-light);">线上er <span id="a-right-pct"></span></span>
+      </div>
+      <div class="slider-bar" style="background: var(--morandi-light);">
+        <div class="slider-fill" id="a-slider"></div>
+      </div>
+    </div>
+
+    <!-- B 维度 -->
+    <div class="slider-item">
+      <div class="slider-labels">
+        <span style="color: var(--morandi-dark);">外向er <span id="b-left-pct"></span></span>
+        <span style="color: var(--text-light);">内向er <span id="b-right-pct"></span></span>
+      </div>
+      <div class="slider-bar" style="background: var(--morandi-light);">
+        <div class="slider-fill" id="b-slider"></div>
+      </div>
+    </div>
+
+    <!-- C 维度 -->
+    <div class="slider-item">
+      <div class="slider-labels">
+        <span style="color: var(--morandi-dark);">妈粉/事业粉 <span id="c-left-pct"></span></span>
+        <span style="color: #bfa5a2;">梦女/爱妻粉 <span id="c-right-pct"></span></span>
+      </div>
+      <div class="slider-bar" style="background: var(--morandi-pink);">
+        <div class="slider-fill" id="c-slider"></div>
+      </div>
+    </div>
+
+    <!-- D 维度 -->
+    <div class="slider-item">
+      <div class="slider-labels">
+        <span style="color: var(--morandi-dark);">太阳属性 <span id="d-left-pct"></span></span>
+        <span style="color: var(--text-light);">月亮属性 <span id="d-right-pct"></span></span>
+      </div>
+      <div class="slider-bar" style="background: var(--morandi-light);">
+        <div class="slider-fill" id="d-slider"></div>
+      </div>
+    </div>
+    
+  </div>
+
+  <div class="result-desc" id="result-desc"></div>
+  
+  <button class="btn btn-primary" onclick="location.reload()" style="margin-top: 10px;">再测一次</button>
+
+  <!-- 作者的话与ID区块 -->
+  <div class="author-footer">
+    <p class="author-note">“非常感谢大家来参与这个源体(YUAN‧TI)的小测试！这是一个很突发奇想的小网站（其中最大功臣一定是我们的gemini老师。。）也当作是小源的生日纪念礼物吧！妳／你的源体是什么呢？欢迎发在评论区和其他爱妻宝宝们分享^o^ 最后还是偷偷许愿一下：希望小源外务多多资源多多，多多进组！！”</p>
+    <p class="author-id">测试制作：微博＠歪卡日記 </p>
+  </div>
+</div>
+
+<script>
+// 題目資料 (維持簡體中文與飯圈用語)
+const questions = [
+  { text: "听说真源要在你的城市办演唱会，你的第一反应是？", axis: "A", options: [
+    { text: "找代抢、做攻略，砸锅卖铁也要冲进内场见他！", val: 2 },
+    { text: "自己设闹钟努力抢票，抢不到的话去场外感受氛围、拿无料也行。", val: 1 },
+    { text: "准时预约线上直播，在屏幕前也要有满满的仪式感。", val: -1 },
+    { text: "佛系等神仙站姐出神图和高清直拍，边刷微博边美美存图。", val: -2 }
+  ]},
+  { text: "看到首页有人发了真源刚下班的路透生图，你会？", axis: "A", options: [
+    { text: "羡慕在现场的爱妻，暗自发誓下次一定也要去线下看小源！", val: 2 },
+    { text: "仔细放大看他的穿搭和状态，想着下次见他自己要穿什么。", val: 1 },
+    { text: "疯狂右键存图，并在微博上夸赞宝宝的状态！", val: -1 },
+    { text: "顺手点赞站姐的图频，在线上默默欣赏小张的美貌。", val: -2 }
+  ]},
+  { text: "对你来说，追真源的路上最让你有“参与感”的瞬间是？", axis: "A", options: [
+    { text: "在台下举着灯牌，跟着全场合唱，大喊他的名字。", val: 2 },
+    { text: "拿着手幅和同好们在场馆外大合照，交换周边。", val: 1 },
+    { text: "真源发博后，第一时间冲进评论区抢前排并成功被翻牌。", val: -1 },
+    { text: "看到超话数据达标，或者自己剪辑/产出的安利向视频播放量破万。", val: -2 }
+  ]},
+  { text: "遇上恶劣天气或突发情况，但今天有真源的外务活动，你会？", axis: "A", options: [
+    { text: "风雨无阻，穿好雨衣带好相机，只要他在我就在。", val: 2 },
+    { text: "犹豫一下，如果实在太恶劣或是无法排除的事情就放弃，转去其他平台蹲文字路透。", val: 0 },
+    { text: "犹豫再三还是默默看着粉丝群的现场转播，边感叹今天是什么意思啊！！", val: -2 }
+  ]},
+  { text: "进了一个新的爱妻微信群，你通常是什么状态？", axis: "B", options: [
+    { text: "社交悍匪，马上发表情包打招呼和大家打成一片！", val: 2 },
+    { text: "礼貌打招呼，遇到感兴趣的物料会跟着一起嚎两句。", val: 1 },
+    { text: "长期潜水，默默收图看戏，不太爱主动发言。", val: -1 },
+    { text: "根本不加群，我只喜欢在社交平台上自己追星。", val: -2 }
+  ]},
+  { text: "追星时遇到 anti 造谣，让你非常生气，你会怎么做？", axis: "B", options: [
+    { text: "马上在微博号召，带着同担们一起去广场屠黑、控评！", val: 2 },
+    { text: "转发辟谣贴，顺便在自己的主页激情开麦吐槽。", val: 1 },
+    { text: "默默点赞真空反黑的教程，顺手卡黑举报，深藏功与名。", val: -1 },
+    { text: "边举报边默默生气，看真源的舞台平复心情，不理烂人。", val: -2 }
+  ]},
+  { text: "在演唱会现场，旁边坐着一个不认识的真知棒，你会？", axis: "B", options: [
+    { text: "主动搭话塞小零食，互加微信，半场下来已经感觉熟的差不多了！", val: 2 },
+    { text: "互相交换一下自制的无料饭制，简单聊几句他今天的造型。", val: 1 },
+    { text: "礼貌微笑点头，然后继续专注盯台上的小源。", val: -1 },
+    { text: "戴着口罩不摘，全程社恐，眼前只有真源和绿色的真字灯牌。", val: -2 }
+  ]},
+  { text: "你平时在社交平台（wb、xhs、dy...等）上产出的频率是？", axis: "B", options: [
+    { text: "高强度冲浪，每天发好几条，超爱跟评论区的同好互动。", val: 2 },
+    { text: "有重大物料或灵感时才会发，比较注重质量和主页氛围。", val: 1 },
+    { text: "偶尔发发，多半是自言自语，不在乎有没有人转赞评。", val: -1 },
+    { text: "几乎不发，我的账号就是个无情的点赞/收藏机器。", val: -2 }
+  ]},
+  { text: "看到真源深夜在练舞室的对镜拍，你发送的微博评论会是？", axis: "C", options: [
+    { text: "小源辛苦了TT 回去早些休息，身体健康最重要！", val: 2 },
+    { text: "呜呜呜呜真源。。但看到他为舞台这么拼，本人完全很欣慰吧！", val: 1 },
+    { text: "这张小张的对镜拍也太性感了，我先吻上去了你们随意^q^", val: -1 },
+    { text: "老公我爱你。", val: -2 }
+  ]},
+  { text: "如果真源接了一部戏，你最希望他演什么角色？", axis: "C", options: [
+    { text: "惹人怜爱的美强惨困境少年，看了占有欲大爆发。", val: 2 },
+    { text: "搞事业的大男主，一路逆袭走上人生巅峰！", val: 1 },
+    { text: "校园文里的温柔学长，或者是深情霸总，和我疯狂撒糖。", val: -1 },
+    { text: "只要是他演的什么都行，我只负责看脸和舔屏。", val: 0 }
+  ]},
+  { text: "小源今天发了一组特别可爱、带点委屈表情的自拍，你会？", axis: "C", options: [
+    { text: "哇啊啊啊宝宝！谁欺负你了我要揍他！！", val: 2 },
+    { text: "觉得他可爱到犯规，存下来当每天早上的治愈能量。", val: 1 },
+    { text: "张真源你不要随便钓我！这分明就是在对我撒娇！", val: -1 },
+    { text: "马上脑补出一部他犯错后求我原谅的十万字言情小说。", val: -2 }
+  ]},
+  { text: "当别人问起你为什么喜欢张真源时，你最常挂在嘴边的是？", axis: "C", options: [
+    { text: "他是个特别踏实、努力又善良的小孩，值得最好的一切。", val: 2 },
+    { text: "他的业务能力绝了，唱歌跳舞全能，未来不可限量。", val: 1 },
+    { text: "他就是我的理想型啊，长得帅身材好，苏感爆棚！", val: -1 },
+    { text: "没有理由，命中注定就是要当他的妻。", val: -2 }
+  ]},
+  { text: "如果要在身上挂一个追星小物件出街，你会选？", axis: "D", options: [
+    { text: "超大号的羊真真痛包和针织袋，或者极其引人注目的行李牌。", val: 2 },
+    { text: "印着张真源属性或真字的定制挂件，懂的一看就知道。", val: 1 },
+    { text: "只有绿色系的丝带或配件，或者很隐晦的概念徽章。", val: -1 },
+    { text: "会挂上之前真源戴过的同款手链或配饰，这样就很满足啦！", val: -2 }
+  ]},
+  { text: "你的社交软件的头像和背景通常是？", axis: "D", options: [
+    { text: "全套都是真源的自拍饭拍等等，恨不得让所有人知道我担是谁。", val: 2 },
+    { text: "头像是他，但背景可能比较正常，或者反过来。", val: 1 },
+    { text: "用应援色系的网图，或者真源的一个不露脸局部截图。", val: -1 },
+    { text: "完全看不出追星痕迹的小猫小狗或风景照 be like 呼安。（huan: ？)", val: -2 }
+  ]},
+  { text: "朋友或者同事问起你的周末计划，如果正好要去追星，你会怎么说？", axis: "D", options: [
+    { text: "我要去看我老公张真源啦！他最近超级火，给你看看照片！", val: 2 },
+    { text: "要去看一个艺人的线下活动。。。", val: 1 },
+    { text: "去外地看个演出/展。", val: -1 },
+    { text: "没啥事，就和朋友随便逛逛。", val: -2 }
+  ]},
+  { text: "如果你做了一份超棒的真源饭制，你会怎么处理？", axis: "D", options: [
+    { text: "拿到演唱会现场见同担就塞，顺带发超话让大家来领。", val: 2 },
+    { text: "在微博抽奖送给同好，希望大家都能来参与！", val: 1 },
+    { text: "只寄给自己玩得最好的几个追星诡秘们。", val: -1 },
+    { text: "自己收藏，摆在床头独自欣赏这份专属快乐。", val: -2 }
+  ]}
+];
+
+// 結果資料映射
+const resultsMap = {
+  // 妈粉阵营 (C >= 0)
+  "M_111": { name: "《Brave Heart》型战斗型全能守护者", desc: "带头冲锋陷阵的热血糖糖！跑线下追活动补充追星能量，嗓门最大。在微博超话里也是活跃份子，充满勇气地守护着小源的每个舞台。" },
+  "M_110": { name: "《光影》型同行暖心糖糖", desc: "喜欢到现场发放无偿周边、认识同好，但应援风格温暖低调。就像光与影一样，默默追随却坚定地陪着真源发光。" },
+  "M_101": { name: "《出渊》型坚持不懈硬核爱妻", desc: "虽然不爱混饭圈社交，但线下活动绝对不缺席！靠着在微博发布超神的高清直拍疯狂安利，拽酷又充满实力的硬核妈粉。" },
+  "M_100": { name: "《心桥》型温柔搭桥人", desc: "只要能安静在台下看着源源平安健康就好。不张扬，不混圈，却像心桥一样给予最温柔、最长情的线下陪伴。" },
+  "M_011": { name: "《靠近我》型大家必须吃我安利之糖", desc: "微博超话里的做数据主力军！带头轮博、控评，到处发物料大肆安利。对真源的反差萌毫无抵抗力，彻底“认输”！" },
+  "M_010": { name: "《逆光》型向阳生长纪录者", desc: "活跃于超话和 B站的神仙剪刀手。擅长把各种物料剪辑成催泪或温馨的百万播放影片，用产出偷偷把小源安利给全世界。" },
+  "M_001": { name: "《万花镜》型深藏不露事业粉", desc: "平时是默默无闻的 solo 追星族，但只要小源有打投、冲销量或数据的需求，立刻在微博爆发出超强的战斗力与爆肝能量。" },
+  "M_000": { name: "《镜花水月》型治愈系糖糖", desc: "完全在自己的步调里默默陪伴。疲惫时只要看一眼源源的绿洲动态或听他的歌，就能瞬间被治愈回血，佛系爱着小源。" },
+  
+  // 梦女阵营 (C < 0)
+  "W_111": { name: "《Someone Like You》型直球狂热系爱妻", desc: "盛装打扮跑线下，和小红书上认识的同好打成一片。敢于在台下举着大灯牌直呼老公，给予真源最直球的爱意！" },
+  "W_110": { name: "《One Night》型浪漫氛围感爱妻", desc: "热衷线下见面且人缘极佳，穿搭上总是充满绿色系的小巧思，追求一种极致又唯美的浪漫线下体验。" },
+  "W_101": { name: "《爱在终局之前》型宿命感纯爱战神", desc: "为了见他一面可以勇敢冲去线下，虽然不爱在超话发言，但在现场看着他的眼神里，充满着“非你不可”的强烈宿命感。" },
+  "W_100": { name: "《蝴蝶》型追光翩跹蝴蝶", desc: "像蝴蝶一样安静地飞到线下，只为在角落好好看他一眼。内心戏很多，享受着自己专属、不被打扰的心动瞬间。" },
+  "W_011": { name: "《Kiss You Goodbye》型互联网活跃爱妻", desc: "在微博上会发一些梦女向发言，和大家一起嗨。自信又热情，恨不得让全网都知道自己的真源老公有多帅。" },
+  "W_010": { name: "《Moonlight》型月下浪漫造梦师", desc: "热爱写文或画图产出，在微博和小红书上跟同好分享对真源的各种美好幻想，心思极度细腻温柔，用爱发电。" },
+  "W_001": { name: "《年》型专属秘密守护者", desc: "喜欢 solo 追星，但会在自己的微博里大肆宣扬对他的爱。觉得小源是自己绝对专属的宝藏，不想被太多人打扰。" },
+  "W_000": { name: "《月之浮想》型沉浸式自我幻梦糖", desc: "最喜欢戴上耳机听他的歌，在自己的世界里脑补各种情境，完全沉浸在与小源的宇宙里，默默爱着他。" }
+};
+
+let currentQ = 0;
+let scores = { A: 0, B: 0, C: 0, D: 0 };
+let maxScore = 8; // 每个维度最大可能绝对分值 (4题 * 2分 = 8)
+let totalRange = maxScore * 2; // 总跨度 16 (-8 到 +8)
+
+// 洗牌算法：用于随机打乱数组顺序
+function shuffleArray(array) {
+  for (let i = array.length - 1; i > 0; i--) {
+    const j = Math.floor(Math.random() * (i + 1));
+    [array[i], array[j]] = [array[j], array[i]];
+  }
+}
+
+// 畫面切換控制 (帶有絲滑淡入淡出)
+function switchScreen(oldId, newId, callback) {
+  const oldEl = document.getElementById(oldId);
+  const newEl = document.getElementById(newId);
+  
+  oldEl.classList.add('fade-out');
+  
+  setTimeout(() => {
+    oldEl.classList.add('hidden');
+    newEl.classList.remove('hidden');
+    newEl.classList.add('fade-out'); 
+    
+    // 強制重繪
+    void newEl.offsetWidth; 
+    
+    if (callback) callback();
+    
+    newEl.classList.remove('fade-out');
+  }, 400); 
+}
+
+function startQuiz() {
+  // 1. 打乱所有题目的顺序
+  shuffleArray(questions);
+  
+  // 2. 打乱每道题目里的选项顺序
+  questions.forEach(q => {
+    shuffleArray(q.options);
+  });
+
+  switchScreen('start-screen', 'quiz-screen', showQuestion);
+}
+
+function showQuestion() {
+  if (currentQ >= questions.length) {
+    calculateResult();
+    return;
+  }
+  
+  const wrapper = document.getElementById('quiz-content-wrapper');
+  
+  if (currentQ > 0) {
+    wrapper.style.opacity = '0';
+    wrapper.style.transform = 'translateY(5px)';
+    
+    setTimeout(() => {
+      renderQuestionData();
+      wrapper.style.opacity = '1';
+      wrapper.style.transform = 'translateY(0)';
+    }, 300);
+  } else {
+    renderQuestionData();
+  }
+}
+
+function renderQuestionData() {
+  let qData = questions[currentQ];
+  document.getElementById('progress-text').innerText = `${currentQ + 1} / ${questions.length}`;
+  document.getElementById('question-text').innerText = qData.text;
+  
+  let optionsHtml = '';
+  qData.options.forEach(opt => {
+    optionsHtml += `<button class="btn" onclick="selectOption('${qData.axis}', ${opt.val})">${opt.text}</button>`;
+  });
+  document.getElementById('options-container').innerHTML = optionsHtml;
+}
+
+function selectOption(axis, val) {
+  scores[axis] += val;
+  currentQ++;
+  showQuestion();
+}
+
+function calculateResult() {
+  switchScreen('quiz-screen', 'result-screen', () => {
+    // 核心逻辑判断 (大于等于0 为正向属性)
+    let isOffline = scores.A >= 0 ? "1" : "0";
+    let isExtrovert = scores.B >= 0 ? "1" : "0";
+    let isSun = scores.D >= 0 ? "1" : "0";
+    let camp = scores.C >= 0 ? "M_" : "W_";
+    
+    let resultKey = camp + isOffline + isExtrovert + isSun;
+    let finalResult = resultsMap[resultKey];
+    
+    document.getElementById('result-title').innerText = finalResult.name;
+    document.getElementById('result-desc').innerText = finalResult.desc;
+    
+    // A 维度计算
+    let aLeft = Math.round(((scores.A + maxScore) / totalRange) * 100);
+    document.getElementById('a-left-pct').innerText = aLeft + "%";
+    document.getElementById('a-right-pct').innerText = (100 - aLeft) + "%";
+
+    // B 维度计算
+    let bLeft = Math.round(((scores.B + maxScore) / totalRange) * 100);
+    document.getElementById('b-left-pct').innerText = bLeft + "%";
+    document.getElementById('b-right-pct').innerText = (100 - bLeft) + "%";
+
+    // C 维度计算
+    let cLeft = Math.round(((scores.C + maxScore) / totalRange) * 100);
+    document.getElementById('c-left-pct').innerText = cLeft + "%";
+    document.getElementById('c-right-pct').innerText = (100 - cLeft) + "%";
+
+    // D 维度计算
+    let dLeft = Math.round(((scores.D + maxScore) / totalRange) * 100);
+    document.getElementById('d-left-pct').innerText = dLeft + "%";
+    document.getElementById('d-right-pct').innerText = (100 - dLeft) + "%";
+    
+    // 延遲執行寬度動畫，營造進度條跑動效果
+    setTimeout(() => {
+      document.getElementById('a-slider').style.width = aLeft + "%";
+      document.getElementById('b-slider').style.width = bLeft + "%";
+      document.getElementById('c-slider').style.width = cLeft + "%";
+      document.getElementById('d-slider').style.width = dLeft + "%";
+    }, 200);
+  });
+}
+</script>
+</body>
+</html>
